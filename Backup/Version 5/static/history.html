@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>PunlaRover | Soil History</title>
+<style>
+:root{--g:#1f9d55;--gd:#157a41;--gl:#e7f6ec;--gm:#cfe9d8;--ink:#14301f;--mut:#5f7a68;--line:#e2ece5;--bg:#f4f9f5;--amber:#c27803;--red:#d64545;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:radial-gradient(900px 360px at 50% -120px,#d9f1e2,transparent),var(--bg);min-height:100vh}
+svg.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+a{color:inherit;text-decoration:none}
+header.top{position:sticky;top:0;transition:transform .25s ease,opacity .2s ease;z-index:1000;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0)}
+.wrap{max-width:1040px;margin:auto;padding:0 16px}
+.bar{display:flex;align-items:center;gap:12px;padding:12px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:-.01em;margin-right:auto}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#34c36f,var(--gd));color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(31,157,85,.35)}
+.brand small{display:block;font-weight:500;font-size:.72rem;color:var(--mut);margin-top:-2px}
+.pill{display:flex;align-items:center;gap:7px;font-size:.8rem;font-weight:600;padding:7px 12px;border-radius:99px;background:var(--gl);color:var(--gd)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.pill.on i{background:var(--g);box-shadow:0 0 0 4px rgba(31,157,85,.18)}
+.pill.off{background:#fdecec;color:var(--red)}.pill.off i{background:var(--red)}
+.tabs{display:flex;gap:6px;padding:0 0 12px;overflow-x:auto}
+.tabs a{display:flex;align-items:center;gap:7px;padding:9px 15px;border-radius:99px;font-weight:600;font-size:.9rem;color:var(--mut);white-space:nowrap}
+.tabs a:hover{background:var(--gl);color:var(--gd)}
+.tabs a[aria-current]{background:var(--g);color:#fff;box-shadow:0 4px 12px rgba(31,157,85,.3)}
+main{padding:20px 16px 48px}
+.stack{display:grid;gap:16px;align-content:start}
+.two{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:860px){.two{grid-template-columns:1fr 1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:20px;box-shadow:0 1px 2px rgba(20,48,31,.04),0 10px 28px rgba(20,48,31,.05)}
+.card h2{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:1.05rem}
+.chip{width:34px;height:34px;border-radius:11px;background:var(--gl);color:var(--g);display:grid;place-items:center;flex:none}
+.sub{margin:-8px 0 16px;color:var(--mut);font-size:.85rem}
+.muted{color:var(--mut);font-size:.85rem}
+.status{min-height:22px;color:var(--mut);font-size:.9rem;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:10px 16px;font:700 .9rem system-ui;color:#fff;cursor:pointer;background:linear-gradient(135deg,#2cb868,var(--gd));box-shadow:0 6px 16px rgba(31,157,85,.28);transition:transform .08s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.6;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--gd);border:1px solid var(--gm);box-shadow:none}
+.btn.ghost:hover{background:var(--gl)}
+.btn.danger{background:#fdecec;color:var(--red);border:1px solid #f4c9c9;box-shadow:none}
+.btn.danger:hover{background:#fbdada}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toolbar .actions{display:flex;gap:8px;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:600px){.tiles.four{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--bg);border-radius:18px;padding:14px}
+.tile .chip{width:30px;height:30px;border-radius:10px;background:#fff;margin-bottom:10px}
+.tile span{display:block;font-size:.78rem;color:var(--mut);font-weight:600}
+.tile strong{display:block;font-size:1.3rem;letter-spacing:-.02em;margin-top:2px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--gl);color:var(--gd)}
+.badge.none{background:#f1f3f2;color:var(--mut)}
+
+.sample{padding:18px}
+.sample-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sample-top h3{margin:0;font-size:1.05rem;display:flex;align-items:center;gap:10px}
+.sample-top time{color:var(--mut);font-size:.82rem}
+.loc{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;background:var(--bg);border-radius:18px;padding:12px 14px}
+.loc .chip{background:#fff;width:30px;height:30px;border-radius:10px}
+.loc .txt{margin-right:auto}
+.loc .txt span{display:block;font-size:.78rem;color:var(--mut);font-weight:600}
+.loc .txt strong{font-size:.95rem}
+.sample-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px}
+.folder-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.folder-card{border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--bg)}
+.folder-card[hidden]{display:none}.folder-card.selected{border-color:var(--g);background:var(--gl);box-shadow:0 0 0 1px var(--g)}
+.folder-title{display:flex;align-items:center;gap:10px;font-weight:800;cursor:pointer;min-width:0}
+.folder-title span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-meta{color:var(--mut);font-size:.8rem;margin:8px 0 10px}.folder-actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn.compact{padding:7px 10px;font-size:.78rem;border-radius:11px}
+.folder-section{display:grid;gap:10px}.folder-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 0}
+.folder-heading h2{margin:0}.count-badge{font-size:.8rem;color:var(--mut);font-weight:700}
+select{min-height:40px;max-width:220px;border:1px solid var(--gm);border-radius:12px;background:#fff;color:var(--ink);padding:8px 34px 8px 12px;font:600 .85rem system-ui}
+.bulk-bar{position:sticky;top:126px;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--gm);border-radius:18px;padding:12px 14px;box-shadow:0 8px 24px rgba(20,48,31,.10)}
+.bulk-bar[hidden]{display:none}.bulk-bar .selection-count{font-weight:800;margin-right:auto}.sample.selected{border-color:var(--g);box-shadow:0 0 0 2px rgba(31,157,85,.16)}
+.sample-check{width:20px;height:20px;accent-color:var(--g);cursor:pointer}.folder-card{cursor:pointer}.folder-card .folder-actions{cursor:default}
+.folder-toggle{display:flex;align-items:center;gap:8px}.folder-toggle input{width:18px;height:18px;accent-color:var(--g)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,48,31,.38);display:grid;place-items:center;padding:20px;z-index:2000}
+.modal-backdrop[hidden]{display:none}.modal{width:min(440px,100%);background:#fff;border-radius:24px;padding:22px;box-shadow:0 24px 70px rgba(20,48,31,.24)}
+.modal h2{margin:0 0 8px;font-size:1.15rem}.modal p{margin:0 0 16px;color:var(--mut);font-size:.88rem}.field{display:grid;gap:7px;font-weight:700;font-size:.85rem}
+.field input{width:100%;border:1px solid var(--gm);border-radius:14px;padding:12px 14px;font:500 1rem system-ui;color:var(--ink);outline:none}.field input:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(31,157,85,.12)}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.empty{text-align:center;color:var(--mut);padding:36px 12px}
+header.top.nav-hidden{transform:translateY(-105%);pointer-events:none}@media(prefers-reduced-motion:reduce){header.top{transition:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+<symbol id="drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+<symbol id="temp" viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></symbol>
+<symbol id="flask" viewBox="0 0 24 24"><path d="M10 2v7.31M14 9.3V2M8.5 2h7M14 9.3a6.5 6.5 0 1 1-4 0"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+<symbol id="hist" viewBox="0 0 24 24"><path d="M3 3v5h5M3.05 13A9 9 0 1 0 6 5.3L3 8M12 7v5l4 2"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2-6-2zM9 3v16M15 5v16"/></symbol>
+<symbol id="dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M3 21v-5h5"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+<symbol id="ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="m4 20 4.5-1 10-10-3.5-3.5-10 10L4 20ZM13.5 7 17 10.5"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand"><div class="logo"><svg class="i"><use href="#leaf"/></svg></div><div>PunlaRover<small>Soil sampling rover</small></div></div>
+      <div class="pill" id="conn"><i></i><span>Connecting…</span></div>
+    </div>
+    <nav class="tabs" aria-label="Pages">
+      <a href="/"><svg class="i"><use href="#dash"/></svg>Control</a>
+      <a href="/history.html" aria-current="page"><svg class="i"><use href="#hist"/></svg>Soil History</a>
+      <a href="/map.html"><svg class="i"><use href="#map"/></svg>Soil Explorer</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+<div class="stack">
+  <section class="card">
+    <div class="toolbar">
+      <h2 style="margin:0"><span class="chip"><svg class="i"><use href="#hist"/></svg></span><span><span id="count">Loading samples…</span></span></h2>
+      <div class="actions">
+        <button class="btn" id="newFolderButton" type="button"><svg class="i"><use href="#folder"/></svg>New folder</button>
+        <button class="btn ghost" id="showAllFoldersButton" type="button"><svg class="i"><use href="#eye"/></svg>Show all</button>
+        <button class="btn ghost" id="refreshButton" type="button"><svg class="i"><use href="#refresh"/></svg>Refresh</button>
+        <button class="btn danger" id="clearButton" type="button"><svg class="i"><use href="#trash"/></svg>Clear all</button>
+      </div>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite" style="margin-top:12px"></p>
+  </section>
+  <section class="card" id="folderPanel" aria-label="Soil sample folders">
+    <div class="toolbar">
+      <h2 style="margin:0"><span class="chip"><svg class="i"><use href="#folder"/></svg></span>Visible folders</h2>
+      <span class="muted">Check the folders whose samples you want to show</span>
+    </div>
+    <div id="folders" class="folder-grid"></div>
+  </section>
+  <div class="bulk-bar" id="bulkBar" hidden>
+    <span class="selection-count" id="selectionCount">0 selected</span>
+    <button class="btn ghost compact" id="selectAllButton" type="button">Select all shown</button>
+    <select id="bulkFolder" aria-label="Move selected samples to folder"></select>
+    <button class="btn" id="bulkMoveButton" type="button">Move selected</button>
+    <button class="btn danger" id="bulkDeleteButton" type="button">Delete selected</button>
+    <button class="btn ghost compact" id="clearSelectionButton" type="button">Cancel</button>
+  </div>
+  <section id="samples" class="stack" aria-label="Previous soil readings"></section>
+</div>
+
+</main>
+<div class="modal-backdrop" id="folderModal" hidden>
+  <form class="modal" id="folderForm">
+    <h2 id="folderModalTitle">New folder</h2>
+    <p id="folderModalHelp">Give this group of soil samples a clear, recognizable name.</p>
+    <label class="field">Folder name<input id="folderName" maxlength="48" autocomplete="off" required></label>
+    <div class="modal-actions">
+      <button class="btn ghost" id="cancelFolderButton" type="button">Cancel</button>
+      <button class="btn" id="saveFolderButton" type="submit">Create folder</button>
+    </div>
+  </form>
+</div>
+<script>
+
+async function checkConnection() {
+  const pill = document.getElementById('conn');
+  try {
+    const r = await fetch('/health', { cache: 'no-store' });
+    if (!r.ok) throw new Error();
+    pill.className = 'pill on';
+    pill.lastElementChild.textContent = 'Rover online';
+  } catch {
+    pill.className = 'pill off';
+    pill.lastElementChild.textContent = 'Offline';
+  }
+}
+checkConnection();
+setInterval(checkConnection, 5000);
+const activeTab = document.querySelector('.tabs [aria-current]');
+if (activeTab) activeTab.scrollIntoView({ inline: 'center', block: 'nearest' });
+
+// Keep navigation available near the top, then tuck it away on downward scroll.
+const topHeader = document.querySelector('header.top');
+let lastScrollY = window.scrollY;
+let scrollTicking = false;
+function updateHeaderVisibility() {
+  const currentY = Math.max(0, window.scrollY);
+  const delta = currentY - lastScrollY;
+  const focusInside = topHeader && topHeader.contains(document.activeElement);
+  if (currentY < 48 || delta < -6 || focusInside) {
+    topHeader?.classList.remove('nav-hidden');
+  } else if (delta > 6 && currentY > 110) {
+    topHeader?.classList.add('nav-hidden');
+  }
+  lastScrollY = currentY;
+  scrollTicking = false;
+}
+window.addEventListener('scroll', () => {
+  if (scrollTicking) return;
+  scrollTicking = true;
+  requestAnimationFrame(updateHeaderVisibility);
+}, { passive: true });
+topHeader?.addEventListener('focusin', () => topHeader.classList.remove('nav-hidden'));
+
+
+const samplesContainer = document.getElementById('samples');
+const countLabel = document.getElementById('count');
+const statusLabel = document.getElementById('status');
+const refreshButton = document.getElementById('refreshButton');
+const clearButton = document.getElementById('clearButton');
+const newFolderButton = document.getElementById('newFolderButton');
+const showAllFoldersButton = document.getElementById('showAllFoldersButton');
+const foldersContainer = document.getElementById('folders');
+const bulkBar = document.getElementById('bulkBar');
+const selectionCount = document.getElementById('selectionCount');
+const selectAllButton = document.getElementById('selectAllButton');
+const bulkFolder = document.getElementById('bulkFolder');
+const bulkMoveButton = document.getElementById('bulkMoveButton');
+const bulkDeleteButton = document.getElementById('bulkDeleteButton');
+const clearSelectionButton = document.getElementById('clearSelectionButton');
+const folderModal = document.getElementById('folderModal');
+const folderForm = document.getElementById('folderForm');
+const folderName = document.getElementById('folderName');
+const folderModalTitle = document.getElementById('folderModalTitle');
+const saveFolderButton = document.getElementById('saveFolderButton');
+let folders = [];
+let allSamples = [];
+let visibleFolderIds = null;
+let editingFolderId = null;
+const selectedSampleIds = new Set();
+let shownSampleIds = [];
+
+const icon = name => `<svg class="i"><use href="#${name}"/></svg>`;
+
+async function folderRequest(payload) {
+  const response = await fetch('/manage-folders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const result = await response.json();
+  if (!response.ok || result.status !== 'ok') throw new Error(result.error || 'Folder action failed');
+  return result;
+}
+
+function openFolderModal(folder = null) {
+  editingFolderId = folder ? folder.id : null;
+  folderModalTitle.textContent = folder ? 'Rename folder' : 'New folder';
+  saveFolderButton.textContent = folder ? 'Save name' : 'Create folder';
+  folderName.value = folder ? folder.name : '';
+  folderModal.hidden = false;
+  requestAnimationFrame(() => folderName.focus());
+}
+
+function closeFolderModal() {
+  folderModal.hidden = true;
+  folderForm.reset();
+  editingFolderId = null;
+}
+
+function make(tag, className, text) {
+  const e = document.createElement(tag);
+  if (className) e.className = className;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function formatEc(sample) {
+  const ec = sample.ec ?? (sample.ec_raw != null ? Number(sample.ec_raw) / 10000 : null);
+  return ec == null || !Number.isFinite(Number(ec)) ? null : Number(ec).toFixed(3);
+}
+
+function tile(iconName, label, value) {
+  const t = make('div', 'tile');
+  const chip = make('div', 'chip');
+  chip.innerHTML = icon(iconName);
+  t.appendChild(chip);
+  t.appendChild(make('span', '', label));
+  t.appendChild(make('strong', '', value));
+  return t;
+}
+
+async function assignSample(sampleId, folderId, select) {
+  select.disabled = true;
+  try {
+    await folderRequest({ action: 'assign', sample_id: sampleId, folder_id: folderId || null });
+    await loadHistory(false);
+    statusLabel.textContent = folderId ? 'Sample moved into the selected folder.' : 'Sample moved to Unfiled.';
+  } catch (error) {
+    statusLabel.textContent = `Could not move sample: ${error.message}`;
+    select.disabled = false;
+  }
+}
+
+function displaySample(sample) {
+  const card = make('article', `card sample${selectedSampleIds.has(sample.sample_id) ? ' selected' : ''}`);
+
+  const top = make('div', 'sample-top');
+  const h = make('h3');
+  const checkbox = make('input', 'sample-check');
+  checkbox.type = 'checkbox';
+  checkbox.checked = selectedSampleIds.has(sample.sample_id);
+  checkbox.setAttribute('aria-label', `Select sample ${sample.sample_id}`);
+  checkbox.addEventListener('change', () => {
+    if (checkbox.checked) selectedSampleIds.add(sample.sample_id);
+    else selectedSampleIds.delete(sample.sample_id);
+    updateBulkBar();
+    card.classList.toggle('selected', checkbox.checked);
+  });
+  h.appendChild(checkbox);
+  const chip = make('span', 'chip');
+  chip.innerHTML = icon('leaf');
+  h.appendChild(chip);
+  h.appendChild(document.createTextNode(sample.sample_id || 'Sample'));
+  top.appendChild(h);
+  top.appendChild(make('time', '', sample.timestamp ? new Date(sample.timestamp).toLocaleString() : 'Timestamp unavailable'));
+  card.appendChild(top);
+
+  const show = (v, unit) => v === null || v === undefined ? 'N/A' : `${v}${unit}`;
+  const ec = formatEc(sample);
+  const grid = make('div', 'tiles four');
+  grid.appendChild(tile('drop', 'Moisture', show(sample.moisture, '%')));
+  grid.appendChild(tile('temp', 'Temperature', show(sample.temperature, ' °C')));
+  grid.appendChild(tile('flask', 'pH', show(sample.ph, '')));
+  grid.appendChild(tile('bolt', 'EC', ec === null ? 'N/A' : ec + ' dS/m'));
+  card.appendChild(grid);
+
+  const hasFix =
+    sample.gps_status === 'FIX' &&
+    Number.isFinite(sample.latitude) && Number.isFinite(sample.longitude) &&
+    Math.abs(sample.latitude) <= 90 && Math.abs(sample.longitude) <= 180;
+
+  const loc = make('div', 'loc');
+  const pc = make('div', 'chip');
+  pc.innerHTML = icon('pin');
+  loc.appendChild(pc);
+  const txt = make('div', 'txt');
+  txt.appendChild(make('span', '', 'Sample location'));
+  txt.appendChild(make('strong', '', hasFix
+    ? `${sample.latitude.toFixed(6)}, ${sample.longitude.toFixed(6)}`
+    : 'Location unavailable'));
+  loc.appendChild(txt);
+
+  if (hasFix) {
+    const link = make('a', 'btn ghost');
+    link.href = 'https://www.google.com/maps/search/?api=1&query=' +
+      encodeURIComponent(`${sample.latitude},${sample.longitude}`);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.innerHTML = icon('ext') + 'Google Maps';
+    loc.appendChild(link);
+  }
+  card.appendChild(loc);
+
+  const actions = make('div', 'sample-actions');
+  const move = make('select');
+  move.setAttribute('aria-label', `Folder for ${sample.sample_id}`);
+  const unfiled = make('option', '', 'Unfiled');
+  unfiled.value = '';
+  move.appendChild(unfiled);
+  for (const folder of folders) {
+    const option = make('option', '', folder.name);
+    option.value = folder.id;
+    move.appendChild(option);
+  }
+  move.value = sample.folder_id || '';
+  move.addEventListener('change', () => assignSample(sample.sample_id, move.value, move));
+  actions.appendChild(move);
+  const del = make('button', 'btn danger');
+  del.type = 'button';
+  del.innerHTML = icon('trash') + 'Delete sample';
+  del.addEventListener('click', async () => {
+    if (!confirm(`Delete sample ${sample.sample_id}? This cannot be undone.`)) return;
+    del.disabled = true;
+    try {
+      const response = await fetch('/delete-sample', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sample_id: sample.sample_id })
+      });
+      const result = await response.json();
+      if (!response.ok || result.status !== 'ok') throw new Error(result.error || 'Delete failed');
+      await loadHistory();
+    } catch (error) {
+      statusLabel.textContent = `Could not delete sample: ${error.message}`;
+      del.disabled = false;
+    }
+  });
+  actions.appendChild(del);
+  card.appendChild(actions);
+  return card;
+}
+
+function renderFolders() {
+  foldersContainer.replaceChildren();
+  const knownIds = new Set(folders.map(folder => folder.id));
+  if (visibleFolderIds === null) {
+    visibleFolderIds = new Set(['__unfiled__', ...knownIds]);
+  } else {
+    visibleFolderIds = new Set([...visibleFolderIds].filter(id => id === '__unfiled__' || knownIds.has(id)));
+  }
+
+  const folderEntries = [
+    { id: '__unfiled__', name: 'Unfiled' },
+    ...folders.map(folder => ({ id: folder.id, name: folder.name, original: folder }))
+  ];
+  for (const folder of folderEntries) {
+    const count = allSamples.filter(sample =>
+      folder.id === '__unfiled__' ? !sample.folder_id : sample.folder_id === folder.id
+    ).length;
+    const card = make('div', `folder-card${visibleFolderIds.has(folder.id) ? ' selected' : ''}`);
+    const title = make('label', 'folder-title');
+    title.innerHTML = icon('folder');
+    const checkbox = make('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = visibleFolderIds.has(folder.id);
+    checkbox.setAttribute('aria-label', `Show samples from ${folder.name}`);
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) visibleFolderIds.add(folder.id);
+      else visibleFolderIds.delete(folder.id);
+      renderHistory();
+    });
+    title.appendChild(checkbox);
+    title.appendChild(make('span', '', folder.name));
+    card.appendChild(title);
+    card.appendChild(make('div', 'folder-meta', `${count} sample${count === 1 ? '' : 's'}`));
+    if (folder.original) {
+      const actions = make('div', 'folder-actions');
+      const rename = make('button', 'btn ghost compact', 'Rename');
+      rename.type = 'button';
+      rename.addEventListener('click', () => openFolderModal(folder.original));
+      actions.appendChild(rename);
+      card.appendChild(actions);
+    }
+    foldersContainer.appendChild(card);
+  }
+
+  bulkFolder.replaceChildren();
+  const unfiledOption = make('option', '', 'Unfiled');
+  unfiledOption.value = '';
+  bulkFolder.appendChild(unfiledOption);
+  for (const folder of folders) {
+    const option = make('option', '', folder.name);
+    option.value = folder.id;
+    bulkFolder.appendChild(option);
+  }
+}
+
+function visibleSamples() {
+  return allSamples.filter(sample => visibleFolderIds.has(sample.folder_id || '__unfiled__'));
+}
+
+function updateBulkBar() {
+  const count = selectedSampleIds.size;
+  bulkBar.hidden = count === 0;
+  selectionCount.textContent = `${count} selected`;
+}
+
+function renderHistory() {
+  renderFolders();
+  samplesContainer.replaceChildren();
+  const displayed = visibleSamples();
+  shownSampleIds = displayed.map(sample => sample.sample_id);
+  for (const sampleId of [...selectedSampleIds]) {
+    if (!allSamples.some(sample => sample.sample_id === sampleId)) selectedSampleIds.delete(sampleId);
+  }
+  updateBulkBar();
+
+  const groupHeader = make('div', 'folder-heading');
+  groupHeader.appendChild(make('h2', '', 'Soil samples'));
+  groupHeader.appendChild(make('span', 'count-badge', `${displayed.length} shown`));
+  samplesContainer.appendChild(groupHeader);
+  if (displayed.length === 0) {
+    samplesContainer.appendChild(make('div', 'card empty', 'No samples are shown. Check one or more folders above to display their history.'));
+  } else {
+    for (const sample of displayed) samplesContainer.appendChild(displaySample(sample));
+  }
+}
+
+async function loadHistory(showLoading = true) {
+  refreshButton.disabled = true;
+  if (showLoading) statusLabel.textContent = 'Loading saved readings…';
+  try {
+    const response = await fetch('/history', { cache: 'no-store' });
+    if (!response.ok) throw new Error(`Server returned HTTP ${response.status}`);
+    const data = await response.json();
+    if (data.status !== 'ok' || !Array.isArray(data.samples)) throw new Error('Unexpected history response');
+
+    allSamples = data.samples;
+    folders = Array.isArray(data.folders) ? data.folders : [];
+    if (visibleFolderIds === null) {
+      visibleFolderIds = new Set(['__unfiled__', ...folders.map(folder => folder.id)]);
+    }
+    countLabel.textContent = `${data.count} saved sample${data.count === 1 ? '' : 's'}`;
+    renderHistory();
+    statusLabel.textContent = data.samples.length ? 'History loaded. No new soil reading was taken.' : '';
+  } catch (error) {
+    statusLabel.textContent = `Could not load history: ${error.message}`;
+  } finally {
+    refreshButton.disabled = false;
+  }
+}
+
+refreshButton.addEventListener('click', () => loadHistory());
+newFolderButton.addEventListener('click', () => openFolderModal());
+document.getElementById('cancelFolderButton').addEventListener('click', closeFolderModal);
+folderModal.addEventListener('click', event => {
+  if (event.target === folderModal) closeFolderModal();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !folderModal.hidden) closeFolderModal();
+});
+folderForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  saveFolderButton.disabled = true;
+  const wasRename = Boolean(editingFolderId);
+  try {
+    await folderRequest(editingFolderId
+      ? { action: 'rename', folder_id: editingFolderId, name: folderName.value }
+      : { action: 'create', name: folderName.value });
+    closeFolderModal();
+    await loadHistory(false);
+    statusLabel.textContent = wasRename ? 'Folder renamed.' : 'Folder created.';
+  } catch (error) {
+    statusLabel.textContent = `Could not save folder: ${error.message}`;
+  } finally {
+    saveFolderButton.disabled = false;
+  }
+});
+showAllFoldersButton.addEventListener('click', () => {
+  visibleFolderIds = new Set(['__unfiled__', ...folders.map(folder => folder.id)]);
+  renderHistory();
+});
+selectAllButton.addEventListener('click', () => {
+  const allShownSelected = shownSampleIds.every(id => selectedSampleIds.has(id));
+  for (const id of shownSampleIds) {
+    if (allShownSelected) selectedSampleIds.delete(id);
+    else selectedSampleIds.add(id);
+  }
+  renderHistory();
+});
+clearSelectionButton.addEventListener('click', () => {
+  selectedSampleIds.clear();
+  renderHistory();
+});
+bulkMoveButton.addEventListener('click', async () => {
+  const ids = [...selectedSampleIds];
+  if (!ids.length) return;
+  bulkMoveButton.disabled = true;
+  try {
+    const result = await folderRequest({ action: 'assign', sample_ids: ids, folder_id: bulkFolder.value || null });
+    selectedSampleIds.clear();
+    await loadHistory(false);
+    statusLabel.textContent = `Moved ${result.updated || ids.length} sample(s).`;
+  } catch (error) {
+    statusLabel.textContent = `Could not move selected samples: ${error.message}`;
+  } finally {
+    bulkMoveButton.disabled = false;
+  }
+});
+bulkDeleteButton.addEventListener('click', async () => {
+  const ids = [...selectedSampleIds];
+  if (!ids.length || !confirm(`Delete ${ids.length} selected sample(s)? This cannot be undone.`)) return;
+  bulkDeleteButton.disabled = true;
+  try {
+    const response = await fetch('/delete-sample', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sample_ids: ids })
+    });
+    const result = await response.json();
+    if (!response.ok || result.status !== 'ok') throw new Error(result.error || 'Delete failed');
+    selectedSampleIds.clear();
+    await loadHistory(false);
+    statusLabel.textContent = `Deleted ${result.deleted} sample(s).`;
+  } catch (error) {
+    statusLabel.textContent = `Could not delete selected samples: ${error.message}`;
+  } finally {
+    bulkDeleteButton.disabled = false;
+  }
+});
+
+clearButton.addEventListener('click', async () => {
+  if (!confirm('Delete ALL saved soil samples? This cannot be undone.')) return;
+  if (!confirm('Final check: permanently remove every saved soil reading?')) return;
+  clearButton.disabled = true;
+  try {
+    const response = await fetch('/clear-history', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ confirm: true })
+    });
+    const result = await response.json();
+    if (!response.ok || result.status !== 'ok') throw new Error(result.error || 'Clear history failed');
+    await loadHistory();
+    statusLabel.textContent = `History cleared. Removed ${result.deleted} sample(s).`;
+  } catch (error) {
+    statusLabel.textContent = `Could not clear history: ${error.message}`;
+  } finally {
+    clearButton.disabled = false;
+  }
+});
+
+loadHistory();
+
+</script>
+</body>
+</html>

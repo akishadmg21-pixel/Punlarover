@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PunlaRover | Tree Recommendations</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: Arial, sans-serif;
+      background: #f0f7ee;
+      color: #23432c;
+    }
+    main {
+      max-width: 650px;
+      margin: 30px auto;
+      padding: 24px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 18px #0001;
+    }
+    h1 { color: #287342; }
+    select, button {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    button {
+      background: #287342;
+      color: white;
+      border: 0;
+      cursor: pointer;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 16px;
+      background: #e9f5e8;
+      border-radius: 12px;
+    }
+    nav a { margin-right: 12px; color: #287342; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav>
+      <a href="/">≡ƒÅá Dashboard</a>
+      <a href="/history.html">≡ƒôÜ History</a>
+      <a href="/map.html">≡ƒù║∩╕Å Soil Explorer</a>
+    </nav>
+
+    <h1>≡ƒî│ Tree Recommendation</h1>
+    <p>Select a saved soil sample to find its closest tree match.</p>
+
+    <label for="sampleSelect">Soil sample</label>
+    <select id="sampleSelect">
+      <option value="">Loading samples...</option>
+    </select>
+
+    <button id="recommendButton">≡ƒî▒ Recommend a Tree</button>
+
+    <section id="result" aria-live="polite">
+      Choose a sample to get started.
+    </section>
+  </main>
+
+  <script>
+    const sampleSelect = document.getElementById("sampleSelect");
+    const result = document.getElementById("result");
+
+    async function loadSamples() {
+      try {
+        const response = await fetch("/history", { cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load samples");
+
+        const data = await response.json();
+        sampleSelect.replaceChildren();
+
+        if (!data.samples || data.samples.length === 0) {
+          sampleSelect.add(new Option("No samples recorded yet", ""));
+          return;
+        }
+
+        sampleSelect.add(new Option("Choose a soil sample...", ""));
+
+        data.samples.forEach(sample => {
+          const label = `${sample.sample_id} | ${sample.timestamp || "No timestamp"}`;
+          const option = new Option(label, sample.sample_id);
+          sampleSelect.add(option);
+        });
+
+        window.soilSamples = data.samples;
+      } catch (error) {
+        sampleSelect.replaceChildren(
+          new Option("Could not load samples. Refresh to retry.", "")
+        );
+      }
+    }
+
+
+document.getElementById("recommendButton").addEventListener("click", async () => {
+  const sample = (window.soilSamples || []).find(
+    item => item.sample_id === sampleSelect.value
+  );
+
+  if (!sample) {
+    result.textContent = "Please choose a recorded soil sample first.";
+    return;
+  }
+
+  result.textContent = "≡ƒî▒ Comparing soil readings with tree ranges...";
+
+  try {
+    const response = await fetch("/recommend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sample_id: sample.sample_id })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || data.status !== "ok") {
+      throw new Error(data.error || "Recommendation failed.");
+    }
+
+    const rec = data.recommendation;
+
+    result.replaceChildren();
+
+    const heading = document.createElement("h2");
+    heading.textContent = "≡ƒî│ " + rec.species;
+
+    const scientific = document.createElement("p");
+    scientific.textContent = rec.scientific_name;
+    scientific.style.fontStyle = "italic";
+
+    const score = document.createElement("p");
+    score.textContent = "Range-match score: " + rec.score + "%";
+
+    const sampleInfo = document.createElement("p");
+    sampleInfo.textContent = "Soil sample: " + data.sample_id;
+
+    const note = document.createElement("small");
+    note.textContent =
+      "this score does NOT tell the probability of tree survival " +
+      "the score is calculated between the local database, and the measured reading. ALSO THERES ONLY TWO TREES HERE WE REALLY NEED TO EXPAND THE DATABASE";
+
+    result.append(heading, scientific, score, sampleInfo, note);
+  } catch (error) {
+    result.textContent = "Could not recommend a tree: " + error.message;
+  }
+});
+
+    loadSamples();
+  </script>
+</body>
+</html>

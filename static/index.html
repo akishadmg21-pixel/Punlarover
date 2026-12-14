@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>PunlaRover</title>
+<style>
+:root{--g:#1f9d55;--gd:#157a41;--gl:#e7f6ec;--gm:#cfe9d8;--ink:#14301f;--mut:#5f7a68;--line:#e2ece5;--bg:#f4f9f5;--amber:#c27803;--red:#d64545;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:radial-gradient(900px 360px at 50% -120px,#d9f1e2,transparent),var(--bg);min-height:100vh}
+svg.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+a{color:inherit;text-decoration:none}
+header.top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0)}
+.wrap{max-width:1040px;margin:auto;padding:0 16px}
+.bar{display:flex;align-items:center;gap:12px;padding:12px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:-.01em;margin-right:auto}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#34c36f,var(--gd));color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(31,157,85,.35)}
+.brand small{display:block;font-weight:500;font-size:.72rem;color:var(--mut);margin-top:-2px}
+.pill{display:flex;align-items:center;gap:7px;font-size:.8rem;font-weight:600;padding:7px 12px;border-radius:99px;background:var(--gl);color:var(--gd)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.pill.on i{background:var(--g);box-shadow:0 0 0 4px rgba(31,157,85,.18)}
+.pill.off{background:#fdecec;color:var(--red)}.pill.off i{background:var(--red)}
+.icon-btn{width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.icon-btn:hover{background:var(--gl)}
+.tabs{display:flex;gap:6px;padding:0 0 12px;overflow-x:auto}
+.tabs a{display:flex;align-items:center;gap:7px;padding:9px 15px;border-radius:99px;font-weight:600;font-size:.9rem;color:var(--mut);white-space:nowrap}
+.tabs a:hover{background:var(--gl);color:var(--gd)}
+.tabs a[aria-current]{background:var(--g);color:#fff;box-shadow:0 4px 12px rgba(31,157,85,.3)}
+.menu{position:absolute;right:16px;top:60px;width:min(300px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 16px 40px rgba(20,48,31,.18)}
+.menu[hidden]{display:none}
+.menu h3{margin:0 0 6px;font-size:1rem}
+.menu p{margin:0 0 12px;font-size:.82rem;color:var(--mut);line-height:1.45}
+main{padding:20px 16px 48px}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+.stack{display:grid;gap:16px;align-content:start}
+@media(min-width:860px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:20px;box-shadow:0 1px 2px rgba(20,48,31,.04),0 10px 28px rgba(20,48,31,.05)}
+.card h2{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:1.05rem}
+.chip{width:34px;height:34px;border-radius:11px;background:var(--gl);color:var(--g);display:grid;place-items:center}
+.sub{margin:-8px 0 16px;color:var(--mut);font-size:.85rem}
+.speed{background:var(--bg);border-radius:18px;padding:14px 16px}
+.speed .row{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:.9rem;margin-bottom:10px}
+.speed strong{background:#fff;border:1px solid var(--gm);color:var(--gd);padding:3px 11px;border-radius:99px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:99px;outline:0;background:linear-gradient(90deg,var(--g) var(--p,33%),var(--gm) var(--p,33%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--g);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--g)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:20px auto 12px}
+.pad .empty{visibility:hidden}
+.pad button{aspect-ratio:1;border-radius:24px;border:1px solid var(--gm);background:var(--gl);color:var(--gd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 .68rem system-ui;letter-spacing:.06em;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .08s,background .12s}
+.pad button svg{width:30px;height:30px;stroke-width:2.6}
+.pad button:active,.pad button.held{background:var(--g);color:#fff;border-color:var(--g);transform:scale(.95)}
+.pad button.stop{background:#fff6e5;border-color:#f6dca6;color:var(--amber);border-radius:50%}
+.pad button.stop:active{background:#f5a623;color:#fff;border-color:#f5a623}
+.status{min-height:24px;text-align:center;color:var(--mut);font-size:.9rem;margin:0}
+.btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:18px;padding:16px;font:700 1rem system-ui;color:#fff;cursor:pointer;background:linear-gradient(135deg,#2cb868,var(--gd));box-shadow:0 8px 20px rgba(31,157,85,.3);transition:transform .08s}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.6;cursor:not-allowed;box-shadow:none}
+.btn.danger{background:linear-gradient(135deg,#ec6a6a,var(--red));box-shadow:0 8px 20px rgba(214,69,69,.28)}
+.steps{display:flex;list-style:none;margin:0 0 14px;padding:0}
+.steps li{flex:1;text-align:center;font-size:.72rem;font-weight:600;color:var(--mut);position:relative}
+.steps li::before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:3px;background:var(--gm);z-index:0}
+.steps li:first-child::before{display:none}
+.steps b{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;margin:0 auto 6px;border-radius:50%;background:#fff;border:2px solid var(--gm);color:var(--mut);font-size:.78rem}
+.steps li.done b{background:var(--g);border-color:var(--g);color:#fff}
+.steps li.done::before,.steps li.active::before{background:var(--g)}
+.steps li.active b{border-color:var(--g);color:var(--g);animation:pulse 1.2s infinite}
+.steps li.active,.steps li.done{color:var(--ink)}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(31,157,85,.16)}}
+.msg{background:var(--bg);border-radius:14px;padding:11px 14px;font-size:.88rem;margin:0 0 14px;min-height:42px}
+.tip{display:flex;gap:10px;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#fff8e8;color:#7a5200;font-size:.8rem;line-height:1.45}
+.tip svg{margin-top:1px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--bg);border-radius:18px;padding:14px}
+.tile .chip{width:30px;height:30px;border-radius:10px;background:#fff;margin-bottom:10px}
+.tile span{display:block;font-size:.78rem;color:var(--mut);font-weight:600}
+.tile strong{display:block;font-size:1.45rem;letter-spacing:-.02em;margin-top:2px}
+#sampleTime{display:block;margin-top:14px;color:var(--mut);font-size:.8rem}
+.links{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-top:16px}
+.link{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--gl);color:var(--gd);font-weight:700;font-size:.9rem;border:1px solid var(--gm)}
+.link:hover{background:#dcf1e4}
+.link .chip{background:#fff}
+
+/* ---- GPS route mode ---- */
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px;gap:2px;margin:0 0 16px}
+.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;color:var(--mut);font:600 .9rem system-ui;padding:9px 12px;border-radius:99px;cursor:pointer}
+.seg button.active{background:var(--g);color:#fff;box-shadow:0 4px 12px rgba(31,157,85,.3)}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.mini div{background:var(--bg);border-radius:14px;padding:9px 10px;text-align:center}
+.mini span{display:block;font-size:.7rem;color:var(--mut);font-weight:600}
+.mini strong{display:block;font-size:.95rem;margin-top:2px}
+.addrow{display:flex;gap:8px;margin-bottom:8px}
+.addrow input[type=text]{flex:1;min-width:0;border:1px solid var(--gm);border-radius:14px;padding:11px 13px;font:inherit;font-size:.92rem;color:var(--ink);background:#fff}
+.addrow input[type=text]:focus{outline:2px solid var(--g);outline-offset:1px}
+.btn.sm{width:auto;padding:11px 16px;font-size:.9rem;border-radius:14px}
+.btn.ghost{background:#fff;color:var(--gd);border:1px solid var(--gm);box-shadow:none}
+.btn.danger{background:#d64545;box-shadow:0 6px 16px rgba(214,69,69,.28)}
+.opts{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 12px;font-size:.85rem;color:var(--mut)}
+.opts label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.opts input{accent-color:var(--g);width:17px;height:17px}
+.wplist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.wp{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:10px 12px;border:2px solid transparent}
+.wp.current{border-color:var(--g);background:var(--gl)}
+.wp.done{opacity:.6}
+.wp b{width:26px;height:26px;border-radius:50%;background:#fff;color:var(--gd);display:grid;place-items:center;font-size:.8rem;flex:none}
+.wp.done b{background:var(--g);color:#fff}
+.wp .t{flex:1;min-width:0}
+.wp .t strong{display:block;font-size:.9rem}
+.wp .t small{color:var(--mut);font-size:.75rem}
+.wp .x{border:0;background:transparent;color:var(--mut);cursor:pointer;padding:6px;border-radius:10px}
+.wp .x:hover:not(:disabled){background:#fdecec;color:#d64545}
+.wp .x:disabled{opacity:.3;cursor:not-allowed}
+.navbtns{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.wpempty{text-align:center;color:var(--mut);font-size:.85rem;padding:16px 8px;background:var(--bg);border-radius:14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+<symbol id="drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+<symbol id="temp" viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></symbol>
+<symbol id="flask" viewBox="0 0 24 24"><path d="M10 2v7.31M14 9.3V2M8.5 2h7M14 9.3a6.5 6.5 0 1 1-4 0"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+<symbol id="power" viewBox="0 0 24 24"><path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol>
+<symbol id="probe" viewBox="0 0 24 24"><path d="M12 4v14M19 12l-7 7-7-7"/></symbol>
+<symbol id="hist" viewBox="0 0 24 24"><path d="M3 3v5h5M3.05 13A9 9 0 1 0 6 5.3L3 8M12 7v5l4 2"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2-6-2zM9 3v16M15 5v16"/></symbol>
+<symbol id="dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand"><div class="logo"><svg class="i"><use href="#leaf"/></svg></div><div>PunlaRover<small>Soil sampling rover</small></div></div>
+      <div class="pill" id="conn"><i></i><span>Connecting…</span></div>
+      <button class="icon-btn" id="powerBtn" type="button" aria-label="Power options" aria-expanded="false"><svg class="i"><use href="#power"/></svg></button>
+    </div>
+    <nav class="tabs" aria-label="Pages">
+      <a href="/" aria-current="page"><svg class="i"><use href="#dash"/></svg>Control</a>
+      <a href="/history.html"><svg class="i"><use href="#hist"/></svg>Soil History</a>
+      <a href="/map.html"><svg class="i"><use href="#map"/></svg>Soil Explorer</a>
+    </nav>
+  </div>
+  <div class="menu" id="powerMenu" hidden>
+    <h3>Power</h3>
+    <p>Shutdown powers off the Pi's operating system. It does not disconnect the battery automatically. Use STOP before shutting down.</p>
+    <button class="btn danger" id="shutdown" type="button"><svg class="i"><use href="#power"/></svg>Shut down Raspberry Pi</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <section class="card" aria-labelledby="driveH">
+      <h2 id="driveH"><span class="chip"><svg class="i"><use href="#dash"/></svg></span>Drive</h2>
+      <div class="seg" role="group" aria-label="Drive mode">
+        <button type="button" id="modeManual" class="active"><svg class="i"><use href="#dash"/></svg>Manual</button>
+        <button type="button" id="modeAuto"><svg class="i"><use href="#route"/></svg>GPS route</button>
+      </div>
+      <div id="manualPanel">
+      <div class="speed">
+        <div class="row"><label for="speed">Speed</label><strong id="speedValue">30%</strong></div>
+        <input id="speed" type="range" min="15" max="100" value="30">
+      </div>
+      <div class="pad">
+        <div class="empty"></div>
+        <button data-motion="FORWARD" type="button"><svg class="i"><use href="#up"/></svg>FORWARD</button>
+        <div class="empty"></div>
+        <button data-motion="LEFT" type="button"><svg class="i"><use href="#left"/></svg>LEFT</button>
+        <button class="stop" id="stop" type="button"><svg class="i"><use href="#stop"/></svg>STOP</button>
+        <button data-motion="RIGHT" type="button"><svg class="i"><use href="#right"/></svg>RIGHT</button>
+        <div class="empty"></div>
+        <button data-motion="BACKWARD" type="button"><svg class="i"><use href="#down"/></svg>BACKWARD</button>
+        <div class="empty"></div>
+      </div>
+      <p class="status" id="status" role="status">Connecting…</p>
+      </div>
+
+      <div id="autoPanel" hidden>
+        <div class="mini" aria-label="GPS status">
+          <div><span>GPS</span><strong id="gpsFix">--</strong></div>
+          <div><span>Sats</span><strong id="gpsSats">--</strong></div>
+          <div><span>HDOP</span><strong id="gpsHdop">--</strong></div>
+          <div><span>Heading</span><strong id="gpsHeading">--</strong></div>
+        </div>
+
+        <p class="muted" id="gpsDiag" style="margin:-6px 0 14px;font-size:.8rem;line-height:1.4"></p>
+
+        <div class="addrow">
+          <input type="text" id="wpInput" inputmode="text" autocomplete="off" placeholder="14.5547, 121.0244" aria-label="Waypoint latitude, longitude">
+          <button class="btn sm" type="button" id="wpAdd">Add</button>
+        </div>
+        <div class="opts">
+          <label><input type="checkbox" id="wpSample" checked> Take soil sample on arrival</label>
+          <button class="btn sm ghost" type="button" id="wpHere"><svg class="i"><use href="#pin"/></svg>Add my position</button>
+        </div>
+
+        <ol class="wplist" id="wpList"></ol>
+
+        <p class="msg" id="navMsg" role="status">Add waypoints, then start the route.</p>
+        <div class="navbtns">
+          <button class="btn" type="button" id="navStart"><svg class="i"><use href="#route"/></svg>START ROUTE</button>
+          <button class="btn danger" type="button" id="navStop"><svg class="i"><use href="#stop"/></svg>STOP</button>
+        </div>
+        <button class="btn sm ghost" type="button" id="navClear" style="width:100%;margin-top:10px">Clear all waypoints</button>
+        <div class="tip"><svg class="i"><use href="#warn"/></svg><span>The rover has no obstacle sensors and GPS is only accurate to a few metres. Keep it in sight with STOP in reach, and test on open ground. Paste coordinates as "latitude, longitude", the way Google Maps copies them.</span></div>
+      </div>
+    </section>
+
+    <div class="stack">
+      <section class="card" aria-labelledby="probeH">
+        <h2 id="probeH"><span class="chip"><svg class="i"><use href="#probe"/></svg></span>Soil Probe Actuator</h2>
+        <ol class="steps" id="steps">
+          <li><b>1</b>Extend</li><li><b>2</b>Sample</li><li><b>3</b>Wait</li><li><b>4</b>Retract</li>
+        </ol>
+        <p class="msg" id="actuatorStatus" role="status">Ready</p>
+        <button class="btn" id="actuatorButton" type="button">⬇️ EXTEND, WAIT &amp; RETRACT</button>
+        <div class="tip"><svg class="i"><use href="#warn"/></svg><span>Stop the rover before starting. Keep hands, clothing, and obstacles clear of the actuator's movement area. Supervise the entire cycle.</span></div>
+      </section>
+
+      <section class="card" aria-labelledby="soilH">
+        <h2 id="soilH"><span class="chip"><svg class="i"><use href="#leaf"/></svg></span>Soil Sampling</h2>
+        <p class="sub" id="sampleStatus" role="status">A reading will be taken during the actuator pause.</p>
+        <div class="tiles">
+          <div class="tile"><div class="chip"><svg class="i"><use href="#drop"/></svg></div><span>Moisture</span><strong id="soilMoisture">--</strong></div>
+          <div class="tile"><div class="chip"><svg class="i"><use href="#temp"/></svg></div><span>Temperature</span><strong id="soilTemperature">--</strong></div>
+          <div class="tile"><div class="chip"><svg class="i"><use href="#flask"/></svg></div><span>pH</span><strong id="soilPh">--</strong></div>
+          <div class="tile"><div class="chip"><svg class="i"><use href="#bolt"/></svg></div><span>EC</span><strong id="soilEc">--</strong></div>
+        </div>
+        <small id="sampleTime">No sample recorded this session.</small>
+        <div class="links">
+          <a class="link" href="/history.html"><span class="chip"><svg class="i"><use href="#hist"/></svg></span>View Soil History</a>
+          <a class="link" href="/map.html"><span class="chip"><svg class="i"><use href="#map"/></svg></span>Open Soil Explorer</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+'use strict';
+const statusText = document.getElementById('status');
+const speedSlider = document.getElementById('speed');
+const speedValue = document.getElementById('speedValue');
+const actuatorButton = document.getElementById('actuatorButton');
+const actuatorStatus = document.getElementById('actuatorStatus');
+const sampleStatus = document.getElementById('sampleStatus');
+const conn = document.getElementById('conn');
+const powerBtn = document.getElementById('powerBtn');
+const powerMenu = document.getElementById('powerMenu');
+let activeMotion = null;
+let repeatTimer = null;
+let requestInFlight = false;
+let activeRequestController = null;
+let actuatorPolling = false;
+let mode = 'manual';
+
+function setOnline(ok) {
+  conn.className = 'pill ' + (ok ? 'on' : 'off');
+  conn.lastElementChild.textContent = ok ? 'Rover online' : 'Offline';
+  if (ok && statusText.textContent === 'Connecting…') statusText.textContent = 'Ready to drive';
+}
+
+function updateSpeed() {
+  speedValue.textContent = speedSlider.value + '%';
+  const min = Number(speedSlider.min), max = Number(speedSlider.max);
+  speedSlider.style.setProperty('--p', ((speedSlider.value - min) / (max - min) * 100) + '%');
+}
+speedSlider.addEventListener('input', updateSpeed);
+updateSpeed();
+
+function closeMenu() { powerMenu.hidden = true; powerBtn.setAttribute('aria-expanded', 'false'); }
+powerBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  powerMenu.hidden = !powerMenu.hidden;
+  powerBtn.setAttribute('aria-expanded', String(!powerMenu.hidden));
+});
+document.addEventListener('click', e => { if (!powerMenu.hidden && !powerMenu.contains(e.target)) closeMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+async function sendCommand(motion) {
+  const isStop = motion === 'STOP';
+  if (!isStop && requestInFlight) return;
+  if (isStop && activeRequestController) activeRequestController.abort();
+  const controller = new AbortController();
+  if (!isStop) { requestInFlight = true; activeRequestController = controller; }
+  try {
+    const response = await fetch('/command', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ motion, speed: Number(speedSlider.value) }),
+      cache: 'no-store', signal: controller.signal
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Command rejected (' + response.status + ')');
+    statusText.textContent = isStop ? '🛑 Stopped' : 'Moving: ' + motion;
+  } catch (error) {
+    if (error.name !== 'AbortError') statusText.textContent = '⚠️ ' + error.message + '. Check rover/service.';
+  } finally {
+    if (!isStop && activeRequestController === controller) {
+      requestInFlight = false;
+      activeRequestController = null;
+    }
+  }
+}
+
+function stopRepeating() {
+  if (repeatTimer) clearInterval(repeatTimer);
+  repeatTimer = null;
+  activeMotion = null;
+  document.querySelectorAll('[data-motion].held').forEach(b => b.classList.remove('held'));
+  sendCommand('STOP');
+}
+
+document.querySelectorAll('[data-motion]').forEach(button => {
+  const motion = button.dataset.motion;
+  button.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    if (activeMotion) stopRepeating();
+    activeMotion = motion;
+    button.classList.add('held');
+    sendCommand(motion);
+    repeatTimer = setInterval(() => { if (activeMotion === motion) sendCommand(motion); }, 150);
+  });
+  button.addEventListener('pointerup', stopRepeating);
+  button.addEventListener('pointercancel', stopRepeating);
+  button.addEventListener('lostpointercapture', () => { if (activeMotion === motion) stopRepeating(); });
+  button.addEventListener('contextmenu', e => e.preventDefault());
+});
+document.getElementById('stop').addEventListener('click', stopRepeating);
+document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'manual') stopRepeating(); });
+window.addEventListener('blur', () => { if (mode === 'manual') stopRepeating(); });
+
+document.getElementById('shutdown').addEventListener('click', async () => {
+  stopRepeating();
+  if (!confirm('Shut down the Raspberry Pi now? The control webpage will disconnect.')) return;
+  try {
+    const response = await fetch('/shutdown', { method: 'POST' });
+    if (!response.ok) throw new Error('Shutdown request failed');
+    closeMenu();
+    statusText.textContent = '🔴 Raspberry Pi is shutting down...';
+  } catch (error) { statusText.textContent = '⚠️ Could not send shutdown request.'; }
+});
+
+function displaySample(s) {
+  if (!s) return;
+  if (s.moisture != null) document.getElementById('soilMoisture').textContent = Number(s.moisture).toFixed(1) + '%';
+  if (s.temperature != null) document.getElementById('soilTemperature').textContent = Number(s.temperature).toFixed(1) + ' °C';
+  if (s.ph != null) document.getElementById('soilPh').textContent = Number(s.ph).toFixed(1);
+  const ec = s.ec ?? (s.ec_raw != null ? Number(s.ec_raw) / 10000 : null);
+  if (ec != null && Number.isFinite(Number(ec))) document.getElementById('soilEc').textContent = Number(ec).toFixed(3) + ' dS/m';
+  if (s.timestamp) document.getElementById('sampleTime').textContent = 'Sample ' + (s.sample_id || '') + ' · Recorded: ' + new Date(s.timestamp).toLocaleString();
+  sampleStatus.textContent = '✅ Soil reading saved to history.';
+}
+
+const stepOrder = ['extending', 'sampling', 'waiting', 'retracting'];
+function updateSteps(state) {
+  const idx = stepOrder.indexOf(state);
+  document.querySelectorAll('#steps li').forEach((li, i) => {
+    li.classList.toggle('done', state === 'done' || (idx > -1 && i < idx));
+    li.classList.toggle('active', idx === i);
+  });
+}
+
+async function pollActuatorStatus() {
+  if (actuatorPolling) return;
+  actuatorPolling = true;
+  try {
+    const response = await fetch('/actuator-status', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Status endpoint unavailable');
+    const data = await response.json();
+    const activeStates = ['starting', 'extending', 'sampling', 'waiting', 'retracting'];
+    setOnline(true);
+    actuatorStatus.textContent = data.message || 'Ready';
+    actuatorButton.disabled = activeStates.includes(data.state);
+    actuatorButton.textContent = actuatorButton.disabled ? '⏳ CYCLE RUNNING' : '⬇️ EXTEND, WAIT & RETRACT';
+    updateSteps(data.state);
+    if (data.sample) displaySample(data.sample);
+    if (data.state === 'error') sampleStatus.textContent = data.error || data.message || '⚠️ Cycle reported an error. Check the server log.';
+    if (data.state === 'done') sampleStatus.textContent = data.sample ? '✅ Reading saved. Actuator cycle finished.' : 'Cycle finished, but no soil sample was saved.';
+  } catch (error) {
+    setOnline(false);
+    actuatorStatus.textContent = '⚠️ Cannot read actuator status. Check server/service.';
+  } finally { actuatorPolling = false; }
+}
+
+actuatorButton.addEventListener('click', async () => {
+  if (activeMotion || requestInFlight) { actuatorStatus.textContent = 'Stop the rover first.'; return; }
+  if (!confirm('Start the actuator cycle? Make sure the rover is stopped and the movement area is clear.')) return;
+  actuatorButton.disabled = true;
+  actuatorButton.textContent = '⏳ STARTING…';
+  actuatorStatus.textContent = 'Sending request…';
+  try {
+    const response = await fetch('/actuator-cycle', { method: 'POST', cache: 'no-store' });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Request rejected (' + response.status + ')');
+    actuatorStatus.textContent = data.message || 'Cycle started.';
+    pollActuatorStatus();
+  } catch (error) {
+    actuatorStatus.textContent = '⚠️ ' + error.message;
+    actuatorButton.disabled = false;
+    actuatorButton.textContent = '⬇️ EXTEND, WAIT & RETRACT';
+  }
+});
+
+pollActuatorStatus();
+setInterval(pollActuatorStatus, 1000);
+
+/* ===================== GPS route mode ===================== */
+const manualPanel = document.getElementById('manualPanel');
+const autoPanel = document.getElementById('autoPanel');
+const modeManual = document.getElementById('modeManual');
+const modeAuto = document.getElementById('modeAuto');
+const wpInput = document.getElementById('wpInput');
+const wpList = document.getElementById('wpList');
+const navMsg = document.getElementById('navMsg');
+const navStart = document.getElementById('navStart');
+const navStop = document.getElementById('navStop');
+let navTimer = null;
+let navActive = false;
+let lastNav = null;
+
+function setMode(next) {
+  mode = next;
+  const auto = next === 'auto';
+  manualPanel.hidden = auto;
+  autoPanel.hidden = !auto;
+  modeManual.classList.toggle('active', !auto);
+  modeAuto.classList.toggle('active', auto);
+  if (auto) {
+    // Drop any held manual button locally. Only send STOP if no route is
+    // running, because the server treats STOP as "cancel the route".
+    if (repeatTimer) clearInterval(repeatTimer);
+    repeatTimer = null;
+    activeMotion = null;
+    document.querySelectorAll('[data-motion].held').forEach(b => b.classList.remove('held'));
+    if (!navActive) sendCommand('STOP');
+    refreshNav();
+    navTimer = navTimer || setInterval(refreshNav, 1000);
+  } else if (navTimer) {
+    clearInterval(navTimer);
+    navTimer = null;
+  }
+}
+
+modeAuto.addEventListener('click', () => { if (mode !== 'auto') setMode('auto'); });
+modeManual.addEventListener('click', async () => {
+  if (mode === 'manual') return;
+  if (navActive) {
+    if (!confirm('A route is running. Stop it and switch to manual control?')) return;
+    await navPost('/nav-stop');
+  }
+  setMode('manual');
+});
+
+async function navPost(path, body) {
+  try {
+    const r = await fetch(path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {}), cache: 'no-store'
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Request failed (' + r.status + ')');
+    return data;
+  } catch (e) {
+    navMsg.textContent = '⚠️ ' + e.message;
+    return null;
+  } finally {
+    refreshNav();
+  }
+}
+
+function parseCoords(text) {
+  const m = text.match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
+  if (!m) return null;
+  const lat = Number(m[1]), lon = Number(m[2]);
+  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return { lat, lon };
+}
+
+document.getElementById('wpAdd').addEventListener('click', addFromInput);
+wpInput.addEventListener('keydown', e => { if (e.key === 'Enter') addFromInput(); });
+
+async function addFromInput() {
+  const c = parseCoords(wpInput.value.trim());
+  if (!c) { navMsg.textContent = '⚠️ Enter coordinates like 14.5547, 121.0244 (latitude, longitude).'; return; }
+  const res = await navPost('/nav-queue', {
+    action: 'add', latitude: c.lat, longitude: c.lon,
+    sample: document.getElementById('wpSample').checked
+  });
+  if (res) { wpInput.value = ''; navMsg.textContent = res.message; }
+}
+
+document.getElementById('wpHere').addEventListener('click', async () => {
+  const g = lastNav && lastNav.gps;
+  if (!g || g.latitude == null) { navMsg.textContent = '⚠️ The rover has no GPS position yet.'; return; }
+  const res = await navPost('/nav-queue', {
+    action: 'add', latitude: g.latitude, longitude: g.longitude,
+    sample: document.getElementById('wpSample').checked, label: 'Rover position'
+  });
+  if (res) navMsg.textContent = res.message;
+});
+
+navStart.addEventListener('click', async () => {
+  const res = await navPost('/nav-start');
+  if (res) navMsg.textContent = res.message;
+});
+navStop.addEventListener('click', () => navPost('/nav-stop'));
+document.getElementById('navClear').addEventListener('click', async () => {
+  if (!lastNav || !lastNav.queue.length) return;
+  if (!confirm('Remove all waypoints?')) return;
+  await navPost('/nav-queue', { action: 'clear' });
+});
+
+function fmtDist(m) {
+  if (m == null) return '';
+  return m >= 1000 ? (m / 1000).toFixed(2) + ' km' : m.toFixed(1) + ' m';
+}
+
+function renderNav(n) {
+  lastNav = n;
+  navActive = n.active;
+
+  const g = n.gps || {};
+  document.getElementById('gpsFix').textContent = g.usable ? 'Good' : (g.has_fix ? 'Weak' : 'None');
+  document.getElementById('gpsSats').textContent = g.sats ?? '--';
+  document.getElementById('gpsHdop').textContent = g.hdop != null ? g.hdop.toFixed(1) : '--';
+  document.getElementById('gpsHeading').textContent = g.heading != null ? Math.round(g.heading) + '°' : '--';
+  const diag = document.getElementById('gpsDiag');
+  const dg = g.diagnosis || {};
+  diag.textContent = dg.text || '';
+  diag.style.color = dg.code === 'ok' ? 'var(--gd)' : '#b4541a';
+
+  wpList.replaceChildren();
+  if (!n.queue.length) {
+    const li = document.createElement('li');
+    li.className = 'wpempty';
+    li.textContent = 'No waypoints yet.';
+    wpList.appendChild(li);
+  }
+  n.queue.forEach((wp, i) => {
+    const li = document.createElement('li');
+    li.className = 'wp ' + wp.status;
+    const num = document.createElement('b');
+    num.textContent = wp.status === 'done' ? '✓' : String(i + 1);
+    const t = document.createElement('div');
+    t.className = 't';
+    const name = document.createElement('strong');
+    name.textContent = wp.label + (wp.sample ? '  🧪' : '');
+    const sm = document.createElement('small');
+    const parts = [wp.latitude.toFixed(6) + ', ' + wp.longitude.toFixed(6)];
+    if (wp.distance_m != null && wp.status !== 'done') parts.push(fmtDist(wp.distance_m) + ' away');
+    sm.textContent = parts.join(' · ');
+    t.append(name, sm);
+    const x = document.createElement('button');
+    x.className = 'x'; x.type = 'button'; x.disabled = n.active;
+    x.setAttribute('aria-label', 'Remove ' + wp.label);
+    x.innerHTML = '<svg class="i"><use href="#trash"/></svg>';
+    x.addEventListener('click', () => navPost('/nav-queue', { action: 'remove', index: i }));
+    li.append(num, t, x);
+    wpList.appendChild(li);
+  });
+
+  const icons = { done: '✅ ', error: '⚠️ ', stopped: '🛑 ', waiting_gps: '📡 ', sampling: '🧪 ' };
+  navMsg.textContent = (icons[n.state] || '') + n.message;
+  navStart.disabled = n.active || !n.queue.length;
+  navStop.disabled = !n.active;
+  document.getElementById('navClear').disabled = n.active;
+  document.getElementById('wpAdd').disabled = n.active;
+  document.getElementById('wpHere').disabled = n.active;
+  if (n.active) statusText.textContent = 'Autonomous route running';
+}
+
+async function refreshNav() {
+  try {
+    const r = await fetch('/nav-status', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const n = await r.json();
+    if (mode === 'auto') renderNav(n);
+    else { lastNav = n; navActive = n.active; }
+    // A route started earlier (or from another device) is still running.
+    if (n.active && mode === 'manual') setMode('auto');
+  } catch (e) { /* the connection pill already reports being offline */ }
+}
+
+refreshNav();
+
+const activeTab = document.querySelector('.tabs [aria-current]');
+if (activeTab) activeTab.scrollIntoView({ inline: 'center', block: 'nearest' });
+</script>
+</body>
+</html>
